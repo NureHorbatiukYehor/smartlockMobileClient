@@ -1,0 +1,87 @@
+package com.example.smartlockclient
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+
+import com.example.smartlockclient.ui.HomeScreen
+import com.example.smartlockclient.ui.HomeViewModel
+import com.example.smartlockclient.ui.LoginScreen
+import com.example.smartlockclient.ui.RegisterScreen
+import com.example.smartlockclient.ui.AuthViewModel
+import com.example.smartlockclient.data.LockRepository
+import com.example.smartlockclient.network.createRetrofit
+import com.example.smartlockclient.network.TokenManager
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val tokenManager = TokenManager(applicationContext)
+        val api = createRetrofit(tokenManager)
+        val repository = LockRepository(api)
+
+        val authViewModel = AuthViewModel(api, tokenManager)
+        val homeViewModel = HomeViewModel(repository)
+
+        setContent {
+            MaterialTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    val navController = rememberNavController()
+
+                    val startDestination = if (tokenManager.getToken() != null) {
+                        "home"
+                    } else {
+                        "login"
+                    }
+
+                    NavHost(navController = navController, startDestination = startDestination) {
+                        composable("login") {
+                            LoginScreen(
+                                viewModel = authViewModel,
+                                onLoginSuccess = {
+                                    navController.navigate("home") {
+                                        popUpTo("login") { inclusive = true }
+                                    }
+                                },
+                                onNavigateToRegister = {
+                                    navController.navigate("register")
+                                }
+                            )
+                        }
+
+                        composable("register") {
+                            RegisterScreen(
+                                viewModel = authViewModel,
+                                onRegisterSuccess = {
+
+                                    navController.navigate("home") {
+                                        popUpTo("login") { inclusive = true }
+                                    }
+                                },
+                                onNavigateToLogin = {
+
+                                    navController.popBackStack()
+                                }
+                            )
+                        }
+
+                        composable("home") {
+                            HomeScreen(viewModel = homeViewModel)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
