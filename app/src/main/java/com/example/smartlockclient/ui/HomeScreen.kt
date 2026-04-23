@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,18 +17,13 @@ import com.example.smartlockclient.data.LockDto
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(viewModel: HomeViewModel) {
+fun HomeScreen(viewModel: HomeViewModel, onNavigateToSettings: (String, String) -> Unit, onNavigateToProfile: () -> Unit) {
     val locks by viewModel.locks.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val showDialog by viewModel.showAddDialog.collectAsState()
-
-
-    var lockIdToDelete by remember { mutableStateOf<String?>(null) }
-
     LaunchedEffect(Unit) {
         viewModel.fetchLocks()
     }
-
 
     if (showDialog) {
         AddLockDialog(
@@ -37,38 +34,20 @@ fun HomeScreen(viewModel: HomeViewModel) {
         )
     }
 
-
-    if (lockIdToDelete != null) {
-        AlertDialog(
-            onDismissRequest = { lockIdToDelete = null },
-            title = { Text("Удаление замка") },
-            text = { Text("Вы уверены, что хотите удалить этот замок? Это действие нельзя отменить.") },
-            confirmButton = {
-                Button(
-                    onClick = {
-
-                        viewModel.deleteLock(lockIdToDelete!!)
-                        lockIdToDelete = null
-                    },
-
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) {
-                    Text("Удалить")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { lockIdToDelete = null }) {
-                    Text("Отмена")
-                }
-            }
-        )
-    }
-
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Мои замки") }) },
+        topBar = { 
+            TopAppBar(
+                title = { Text("My Locks") },
+                actions = {
+                    IconButton(onClick = onNavigateToProfile) {
+                        Icon(Icons.Default.AccountCircle, contentDescription = "Profile")
+                    }
+                }
+            ) 
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { viewModel.setShowAddDialog(true) }) {
-                Icon(Icons.Default.Add, contentDescription = "Добавить замок")
+                Icon(Icons.Default.Add, contentDescription = "Add Lock")
             }
         }
     ) { padding ->
@@ -78,7 +57,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
             }
         } else if (locks.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("У вас пока нет замков. Нажмите '+' чтобы добавить.")
+                Text("You don't have any locks yet. Tap '+' to add.")
             }
         } else {
             LazyColumn(
@@ -94,7 +73,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
                         lock = lock,
                         onToggle = { viewModel.toggleLock(lock.lockId, lock.locked) },
 
-                        onDelete = { lockIdToDelete = lock.lockId }
+                        onNavigateToSettings = { onNavigateToSettings(lock.lockId, lock.name) }
                     )
                 }
             }
@@ -103,7 +82,7 @@ fun HomeScreen(viewModel: HomeViewModel) {
 }
 
 @Composable
-fun LockItem(lock: LockDto, onToggle: () -> Unit, onDelete: () -> Unit) {
+fun LockItem(lock: LockDto, onToggle: () -> Unit, onNavigateToSettings: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -113,16 +92,16 @@ fun LockItem(lock: LockDto, onToggle: () -> Unit, onDelete: () -> Unit) {
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(text = lock.name, style = MaterialTheme.typography.titleLarge)
-                    Text(text = "Статус: ${lock.status}", style = MaterialTheme.typography.bodyMedium)
+                    Text(text = "Status: ${lock.status}", style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = if (lock.locked) "🔒 Заблокирован" else "🔓 Разблокирован",
+                        text = if (lock.locked) "🔒 Locked" else "🔓 Unlocked",
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (lock.locked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
                     )
                 }
 
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = "Удалить", tint = MaterialTheme.colorScheme.error)
+                IconButton(onClick = onNavigateToSettings) {
+                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -132,7 +111,7 @@ fun LockItem(lock: LockDto, onToggle: () -> Unit, onDelete: () -> Unit) {
                 onClick = onToggle,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (lock.locked) "Открыть" else "Закрыть")
+                Text(if (lock.locked) "Unlock" else "Lock")
             }
         }
     }
@@ -147,20 +126,20 @@ fun AddLockDialog(onDismiss: () -> Unit, onConfirm: (String, String, String) -> 
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Новый замок") },
+        title = { Text("New Lock") },
         text = {
             Column {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Название (напр. Входная дверь)") },
+                    label = { Text("Name (e.g. Front Door)") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = serialNumber,
                     onValueChange = { serialNumber = it },
-                    label = { Text("Серийный номер") },
+                    label = { Text("Serial Number") },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -170,12 +149,12 @@ fun AddLockDialog(onDismiss: () -> Unit, onConfirm: (String, String, String) -> 
                 onClick = { onConfirm(name, serialNumber, timezone) },
                 enabled = name.isNotBlank() && serialNumber.isNotBlank()
             ) {
-                Text("Добавить")
+                Text("Add")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Отмена")
+                Text("Cancel")
             }
         }
     )

@@ -10,7 +10,7 @@ class LockRepository(private val api: SmartLockApi) {
         return try {
             val response = api.getAllLocksByUserId()
             if (response.isSuccessful) Result.success(response.body() ?: emptyList())
-            else Result.failure(Exception("Ошибка загрузки замков"))
+            else Result.failure(Exception("Error loading locks"))
         } catch (e: Exception) { Result.failure(e) }
     }
 
@@ -18,7 +18,7 @@ class LockRepository(private val api: SmartLockApi) {
         return try {
             val response = api.createLock(CreateLockRequest(name, serialNumber, timezone))
             if (response.isSuccessful && response.body() != null) Result.success(response.body()!!)
-            else Result.failure(Exception("Ошибка создания замка"))
+            else Result.failure(Exception("Error creating lock"))
         } catch (e: Exception) { Result.failure(e) }
     }
 
@@ -26,7 +26,7 @@ class LockRepository(private val api: SmartLockApi) {
         return try {
             val response = api.deleteLock(lockId)
             if (response.isSuccessful) Result.success(true)
-            else Result.failure(Exception("Не удалось удалить замок"))
+            else Result.failure(Exception("Failed to delete lock"))
         } catch (e: Exception) { Result.failure(e) }
     }
 
@@ -34,7 +34,7 @@ class LockRepository(private val api: SmartLockApi) {
         return try {
             val response = if (currentLockedState) api.unlockLock(lockId) else api.lockLock(lockId)
             if (response.isSuccessful && response.body() != null) Result.success(response.body()!!)
-            else Result.failure(Exception("Не удалось изменить статус замка"))
+            else Result.failure(Exception("Failed to change lock status"))
         } catch (e: Exception) { Result.failure(e) }
     }
 
@@ -46,7 +46,7 @@ class LockRepository(private val api: SmartLockApi) {
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()!!)
             } else {
-                Result.failure(Exception("Ошибка изменения имени: ${response.code()}"))
+                Result.failure(Exception("Error changing name: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -59,7 +59,7 @@ class LockRepository(private val api: SmartLockApi) {
         return try {
             val response = api.getLockRoles(lockId)
             if (response.isSuccessful) Result.success(response.body() ?: emptyList())
-            else Result.failure(Exception("Ошибка загрузки пользователей"))
+            else Result.failure(Exception("Error loading users"))
         } catch (e: Exception) { Result.failure(e) }
     }
 
@@ -67,7 +67,7 @@ class LockRepository(private val api: SmartLockApi) {
         return try {
             val response = api.addUserToLock(lockId, EditLockRoleRequest(email, role))
             if (response.isSuccessful && response.body() != null) Result.success(response.body()!!)
-            else Result.failure(Exception("Ошибка добавления пользователя"))
+            else Result.failure(Exception("Error adding user"))
         } catch (e: Exception) { Result.failure(e) }
     }
 
@@ -75,7 +75,7 @@ class LockRepository(private val api: SmartLockApi) {
         return try {
             val response = api.deleteUserFromLock(lockId, email)
             if (response.isSuccessful) Result.success(true)
-            else Result.failure(Exception("Ошибка удаления пользователя"))
+            else Result.failure(Exception("Error removing user"))
         } catch (e: Exception) { Result.failure(e) }
     }
 }

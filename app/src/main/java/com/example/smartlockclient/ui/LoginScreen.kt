@@ -34,7 +34,7 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Вход в SmartLock", style = MaterialTheme.typography.headlineMedium)
+        Text("Sign in to SmartLock", style = MaterialTheme.typography.headlineMedium)
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -50,7 +50,7 @@ fun LoginScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Пароль") },
+            label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
@@ -65,7 +65,7 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = email.isNotBlank() && password.isNotBlank()
             ) {
-                Text("Войти")
+                Text("Sign In")
             }
         }
 
@@ -78,7 +78,7 @@ fun LoginScreen(
 
 
         TextButton(onClick = onNavigateToRegister) {
-            Text("Нет аккаунта? Зарегистрироваться")
+            Text("Don't have an account? Sign Up")
         }
     }
 }

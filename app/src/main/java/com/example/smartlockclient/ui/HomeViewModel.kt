@@ -46,20 +46,6 @@ class HomeViewModel(private val repository: LockRepository) : ViewModel() {
         }
     }
 
-    fun deleteLock(lockId: String) {
-        viewModelScope.launch {
-            _isLoading.value = true
-            repository.deleteLock(lockId).onSuccess {
-
-                _locks.value = _locks.value.filter { it.lockId != lockId }
-            }.onFailure {
-
-                fetchLocks()
-            }
-            _isLoading.value = false
-        }
-    }
-
     fun toggleLock(lockId: String, currentLockedState: Boolean) {
         viewModelScope.launch {
             repository.toggleLock(lockId, currentLockedState).onSuccess { updatedLock ->

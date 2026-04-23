@@ -31,13 +31,15 @@ class AuthViewModel(
             try {
                 val response = api.login(LoginRequest(email, pass))
                 if (response.isSuccessful && response.body() != null) {
-                    tokenManager.saveToken(response.body()!!.jwtToken)
+                    val authResponse = response.body()!!
+                    tokenManager.saveToken(authResponse.jwtToken)
+                    tokenManager.saveUserInfo(authResponse.email, authResponse.fullName)
                     _authState.value = AuthState.Success
                 } else {
-                    _authState.value = AuthState.Error("Неверный email или пароль")
+                    _authState.value = AuthState.Error("Invalid email or password")
                 }
             } catch (e: Exception) {
-                _authState.value = AuthState.Error("Ошибка сети: ${e.message}")
+                _authState.value = AuthState.Error("Network error: ${e.message}")
             }
         }
     }
@@ -49,14 +51,15 @@ class AuthViewModel(
             try {
                 val response = api.register(RegisterRequest(email, pass, fullName))
                 if (response.isSuccessful && response.body() != null) {
-
-                    tokenManager.saveToken(response.body()!!.jwtToken)
+                    val authResponse = response.body()!!
+                    tokenManager.saveToken(authResponse.jwtToken)
+                    tokenManager.saveUserInfo(authResponse.email, authResponse.fullName)
                     _authState.value = AuthState.Success
                 } else {
-                    _authState.value = AuthState.Error("Ошибка регистрации. Возможно email уже занят.")
+                    _authState.value = AuthState.Error("Registration failed. Email might be already taken.")
                 }
             } catch (e: Exception) {
-                _authState.value = AuthState.Error("Ошибка сети: ${e.message}")
+                _authState.value = AuthState.Error("Network error: ${e.message}")
             }
         }
     }

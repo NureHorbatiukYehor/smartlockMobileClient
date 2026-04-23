@@ -36,14 +36,14 @@ fun RegisterScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Регистрация", style = MaterialTheme.typography.headlineMedium)
+        Text("Sign Up", style = MaterialTheme.typography.headlineMedium)
 
         Spacer(modifier = Modifier.height(32.dp))
 
         OutlinedTextField(
             value = fullName,
             onValueChange = { fullName = it },
-            label = { Text("ФИО (Full Name)") },
+            label = { Text("Full Name") },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -61,7 +61,7 @@ fun RegisterScreen(
         OutlinedTextField(
             value = password,
             onValueChange = { password = it },
-            label = { Text("Пароль") },
+            label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth()
         )
@@ -76,7 +76,7 @@ fun RegisterScreen(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = email.isNotBlank() && password.isNotBlank() && fullName.isNotBlank()
             ) {
-                Text("Зарегистрироваться")
+                Text("Sign Up")
             }
         }
 
@@ -88,7 +88,7 @@ fun RegisterScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         TextButton(onClick = onNavigateToLogin) {
-            Text("Уже есть аккаунт? Войти")
+            Text("Already have an account? Sign In")
         }
     }
 }

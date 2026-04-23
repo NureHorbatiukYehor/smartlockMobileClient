@@ -16,6 +16,8 @@ import com.example.smartlockclient.ui.HomeViewModel
 import com.example.smartlockclient.ui.LoginScreen
 import com.example.smartlockclient.ui.RegisterScreen
 import com.example.smartlockclient.ui.AuthViewModel
+import com.example.smartlockclient.ui.LockSettingsScreen
+import com.example.smartlockclient.ui.LockSettingsViewModel
 import com.example.smartlockclient.data.LockRepository
 import com.example.smartlockclient.network.createRetrofit
 import com.example.smartlockclient.network.TokenManager
@@ -25,6 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val tokenManager = TokenManager(applicationContext)
+        tokenManager.clearAll()
         val api = createRetrofit(tokenManager)
         val repository = LockRepository(api)
 
@@ -77,7 +80,39 @@ class MainActivity : ComponentActivity() {
                         }
 
                         composable("home") {
-                            HomeScreen(viewModel = homeViewModel)
+                            HomeScreen(
+                                viewModel = homeViewModel,
+                                onNavigateToSettings = { lockId, lockName ->
+                                    navController.navigate("settings/$lockId?lockName=$lockName")
+                                },
+                                onNavigateToProfile = {
+                                    navController.navigate("profile")
+                                }
+                            )
+                        }
+
+                        composable("settings/{lockId}?lockName={lockName}") { backStackEntry ->
+                            val lockId = backStackEntry.arguments?.getString("lockId") ?: ""
+                            val lockName = backStackEntry.arguments?.getString("lockName") ?: ""
+                            val lockSettingsViewModel = LockSettingsViewModel(repository, tokenManager, lockId, lockName)
+                            LockSettingsScreen(
+                                viewModel = lockSettingsViewModel,
+                                onNavigateBack = { navController.popBackStack() },
+                                onLockDeleted = { navController.popBackStack() }
+                            )
+                        }
+                        composable("profile") {
+                            val profileViewModel = com.example.smartlockclient.ui.ProfileViewModel(tokenManager)
+                            com.example.smartlockclient.ui.ProfileScreen(
+                                viewModel = profileViewModel,
+                                onNavigateBack = { navController.popBackStack() },
+                                onLogout = {
+                                    tokenManager.clearAll()
+                                    navController.navigate("login") {
+                                        popUpTo("home") { inclusive = true }
+                                    }
+                                }
+                            )
                         }
                     }
                 }
